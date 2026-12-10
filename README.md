@@ -66,7 +66,7 @@ d:\git\llama-vulkan\llama-server.exe -m d:\git\Smaug\models\Smaug-AI-Image-Detec
 
 Wait for it to show the server is listening on port 8081. Keep this window open.
 
-**Note:** The server runs on port 8081 (not 8080, which is used by another service on your system).
+**Note:** The LLM server runs on port 8081.
 
 #### Step 2: Start the Web Interface
 
