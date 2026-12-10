@@ -13,6 +13,9 @@ models/
 # Downloaded llama.cpp binaries
 llama.cpp/
 
+# Server logs
+logs/
+
 # Virtual environment
 venv/
 env/
