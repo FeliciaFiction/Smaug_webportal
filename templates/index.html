@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smaug AI Image Detector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status.ready {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .dropzone {
+            border: 3px dashed #ccc;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            position: relative;
+        }
+
+        .dropzone:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .dropzone.dragover {
+            border-color: #667eea;
+            background: #e8e8ff;
+            transform: scale(1.02);
+        }
+
+        .dropzone.processing {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .dropzone-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .dropzone-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .dropzone-hint {
+            color: #999;
+            font-size: 13px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .preview {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .preview.active {
+            display: block;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .result {
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .result.ai {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+
+        .result.real {
+            background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+            color: white;
+        }
+
+        .result-label {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .result-probability {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .result-confidence {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 8px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .reset-btn {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #5568d3;
+        }
+
+        .options {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .options input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Smaug AI Image Detector</h1>
+        <p class="subtitle">Detect if an image is AI-generated using local CPU inference</p>
+
+        <div id="status" class="status loading">
+            ⏳ Initializing detector... Make sure llama-server is running.
+        </div>
+
+        <div id="dropzone" class="dropzone">
+            <div class="dropzone-icon">📸</div>
+            <div class="dropzone-text">Drag & drop an image anywhere on this page</div>
+            <div class="dropzone-hint">or click to browse</div>
+            <input type="file" id="fileInput" class="file-input" accept="image/*">
+        </div>
+
+        <div class="options">
+            <label>
+                <input type="checkbox" id="fastMode">
+                Fast mode (1 crop instead of 3, ~3x faster but slightly less accurate)
+            </label>
+        </div>
+
+        <div id="preview" class="preview">
+            <div id="spinner" class="spinner" style="display: none;"></div>
+            
+            <div id="result" class="result" style="display: none;">
+                <div class="result-label" id="resultLabel"></div>
+                <div class="result-probability" id="resultProbability"></div>
+                <div class="result-confidence" id="resultConfidence"></div>
+            </div>
+
+            <img id="previewImage" class="preview-image" alt="Preview">
+        </div>
+    </div>
+
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const previewImage = document.getElementById('previewImage');
+        const spinner = document.getElementById('spinner');
+        const result = document.getElementById('result');
+        const resultLabel = document.getElementById('resultLabel');
+        const resultProbability = document.getElementById('resultProbability');
+        const resultConfidence = document.getElementById('resultConfidence');
+        const status = document.getElementById('status');
+        const fastMode = document.getElementById('fastMode');
+
+        let isReady = false;
+
+        // Check server status
+        async function checkStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                
+                if (data.ready) {
+                    isReady = true;
+                    status.className = 'status ready';
+                    status.textContent = '✅ Detector ready! Drop an image to analyze.';
+                } else if (data.error) {
+                    status.className = 'status error';
+                    status.textContent = `❌ ${data.error}`;
+                } else {
+                    status.className = 'status loading';
+                    status.textContent = '⏳ Initializing detector...';
+                    setTimeout(checkStatus, 1000);
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = '❌ Cannot connect to server. Is llama-server running?';
+                setTimeout(checkStatus, 2000);
+            }
+        }
+
+        checkStatus();
+
+        // Global drag and drop handlers - accept drops anywhere on the page
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        document.addEventListener('dragleave', (e) => {
+            // Only remove highlight if leaving the window
+            if (e.relatedTarget === null || e.relatedTarget === document.documentElement) {
+                dropzone.classList.remove('dragover');
+            }
+        });
+
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                processImage(file);
+            }
+        });
+
+        // Click to browse
+        dropzone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                processImage(file);
+            }
+        });
+
+        // Process image
+        async function processImage(file) {
+            if (!isReady) {
+                alert('Detector is not ready yet. Please wait...');
+                return;
+            }
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                preview.classList.add('active');
+            };
+            reader.readAsDataURL(file);
+
+            // Show spinner
+            spinner.style.display = 'block';
+            result.style.display = 'none';
+            dropzone.classList.add('processing');
+
+            // Upload and detect
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('crops', fastMode.checked ? '1' : '3');
+
+            try {
+                const response = await fetch('/detect', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                // Show result
+                spinner.style.display = 'none';
+                result.style.display = 'block';
+
+                const probability = data.probability;
+                const isAI = data.is_ai;
+                const confidence = data.confidence;
+
+                result.className = `result ${isAI ? 'ai' : 'real'}`;
+                resultLabel.textContent = isAI ? '🤖 AI-Generated' : '✅ Real Photo';
+                resultProbability.textContent = `AI Probability: ${(probability * 100).toFixed(1)}%`;
+                resultConfidence.textContent = `Confidence: ${(confidence * 100).toFixed(1)}%`;
+
+            } catch (error) {
+                spinner.style.display = 'none';
+                result.style.display = 'block';
+                result.className = 'result ai';
+                resultLabel.textContent = '❌ Error';
+                resultProbability.textContent = error.message;
+            } finally {
+                dropzone.classList.remove('processing');
+            }
+        }
+    </script>
+</body>
+</html>
