@@ -33,7 +33,9 @@ if errorlevel 1 (
 REM --- 3. Download llama-server from GitHub ---
 echo [3/4] Downloading llama-server from GitHub...
 if not exist "llama.cpp" mkdir llama.cpp
-powershell -Command "$ErrorActionPreference = 'Stop'; $releases = Invoke-RestMethod -Uri 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10'; $rel = $releases | Where-Object { $_.assets.Count -gt 0 } | Select-Object -First 1; $asset = $rel.assets | Where-Object { $_.name -match 'bin-win-vulkan-x64\.zip$' } | Select-Object -First 1; if (-not $asset) { $asset = $rel.assets | Where-Object { $_.name -match 'bin-win-cuda-12\.4-x64\.zip$' } | Select-Object -First 1 }; if ($asset) { Write-Host ('Downloading ' + $asset.name + '...'); Invoke-WebRequest -Uri $asset.browser_download_url -OutFile 'llama.cpp\llama.zip'; Expand-Archive -Path 'llama.cpp\llama.zip' -DestinationPath 'llama.cpp' -Force; Remove-Item 'llama.cpp\llama.zip' } else { throw 'No suitable Windows release found' }"
+if exist "llama.cpp" rmdir /s /q "llama.cpp"
+mkdir llama.cpp
+powershell -Command "$ErrorActionPreference = 'Stop'; $releases = Invoke-RestMethod -Uri 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10'; $rel = $releases | Where-Object { $_.assets.Count -gt 0 } | Select-Object -First 1; $asset = $rel.assets | Where-Object { $_.name -match 'bin-win-vulkan-x64\.zip$' } | Select-Object -First 1; if (-not $asset) { $asset = $rel.assets | Where-Object { $_.name -match 'bin-win-cuda-12\.4-x64\.zip$' } | Select-Object -First 1 }; if ($asset) { Write-Host ('Downloading ' + $asset.name + '...'); Invoke-WebRequest -Uri $asset.browser_download_url -OutFile 'llama.cpp\llama.zip'; Expand-Archive -Path 'llama.cpp\llama.zip' -DestinationPath 'llama.cpp'; Remove-Item 'llama.cpp\llama.zip' } else { throw 'No suitable Windows release found' }"
 if errorlevel 1 (
     echo ERROR: Failed to download llama-server. Check your internet connection.
     pause
