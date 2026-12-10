@@ -12,68 +12,80 @@ A local web interface for detecting AI-generated images using the [Smaug AI Imag
 
 ## Requirements
 
-- Windows with llama.cpp binaries (already at `d:\git\llama-vulkan`)
+- Windows 10/11 (x64)
 - Python 3.8+ with venv support
-- ~600 MB disk space for model files
+- ~1.5 GB disk space (llama-server binaries + model files)
+- Internet connection for the first-time install
 
 ## Setup
 
 ### Quick Install (recommended)
 
-Run the install script — it creates the venv, installs dependencies, and downloads the models:
+Clone the repository, then run the install script. It creates the venv, installs dependencies, downloads llama-server from GitHub, and downloads the models:
 
 ```powershell
-d:\git\Smaug\install.bat
+git clone https://github.com/FeliciaFiction/Smaug_webportal.git
+cd Smaug_webportal
+.\install.bat
 ```
 
 ### Manual Setup
 
-#### 1. Download Model Files
+#### 1. Download llama-server
 
-```powershell
-d:\git\Smaug\.venv\Scripts\python -c "from huggingface_hub import hf_hub_download; import os; os.makedirs('d:/git/Smaug/models', exist_ok=True); [hf_hub_download('abacusai/Smaug-AI-Image-Detector-GGUF', f, local_dir='d:/git/Smaug/models') for f in ['Smaug-AI-Image-Detector-Q8_0.gguf', 'mmproj-Smaug-AI-Image-Detector-Q8_0.gguf', 'head.json']]"
-```
+Download the latest Windows x64 build from the [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases) (e.g. `llama-bXXXXX-bin-win-vulkan-x64.zip`), extract it into a `llama.cpp` folder in the project directory.
 
 #### 2. Install Python Dependencies
 
 ```powershell
-d:\git\Smaug\.venv\Scripts\pip install flask pillow requests
+python -m venv .venv
+.\.venv\Scripts\pip install flask pillow requests huggingface_hub
+```
+
+#### 3. Download Model Files
+
+```powershell
+.\.venv\Scripts\python -c "from huggingface_hub import hf_hub_download; [hf_hub_download('abacusai/Smaug-AI-Image-Detector-GGUF', f, local_dir='models') for f in ['Smaug-AI-Image-Detector-Q8_0.gguf', 'mmproj-Smaug-AI-Image-Detector-Q8_0.gguf', 'head.json']]"
 ```
 
 ## Usage
 
 ### One-Click Start (recommended)
 
-Run the start script — it launches llama-server, waits for it to be ready, starts the web portal, and opens your browser:
+Run the start script — it launches llama-server and the web portal in the background (no console windows), waits for them to be ready, and opens your browser:
 
 ```powershell
-d:\git\Smaug\start_server.bat
+.\start_server.bat
 ```
 
-Two windows open:
-- **Smaug llama-server**: the inference backend (keep it open)
-- **Smaug Web Portal**: the Flask web app (keep it open)
-
 The browser opens automatically at http://127.0.0.1:5000
+
+Server output is logged to:
+- `logs\llama-server.log` — the inference backend
+- `logs\web.log` — the Flask web app
+
+To stop both servers, run:
+
+```powershell
+.\stop_server.bat
+```
 
 ### Manual Start
 
 #### Step 1: Start the llama-server
 
 ```powershell
-d:\git\llama-vulkan\llama-server.exe -m d:\git\Smaug\models\Smaug-AI-Image-Detector-Q8_0.gguf --mmproj d:\git\Smaug\models\mmproj-Smaug-AI-Image-Detector-Q8_0.gguf --embeddings --pooling mean --image-max-tokens 140 --port 8081 --host 127.0.0.1 -ngl 0
+.\llama.cpp\llama-server.exe -m models\Smaug-AI-Image-Detector-Q8_0.gguf --mmproj models\mmproj-Smaug-AI-Image-Detector-Q8_0.gguf --embeddings --pooling mean --image-max-tokens 140 --port 8081 --host 127.0.0.1 -ngl 0
 ```
 
 Wait for it to show the server is listening on port 8081. Keep this window open.
-
-**Note:** The LLM server runs on port 8081.
 
 #### Step 2: Start the Web Interface
 
 In a new terminal:
 
 ```powershell
-d:\git\Smaug\.venv\Scripts\python d:\git\Smaug\app.py
+.\.venv\Scripts\python app.py
 ```
 
 ### Step 3: Open in Browser
@@ -109,11 +121,11 @@ http://127.0.0.1:5000
 
 ### "Cannot connect to llama-server"
 
-Make sure `start_server.bat` is running and shows the server is listening on port 8081.
+Make sure `start_server.bat` has been run and the server is listening on port 8081. Check `logs\llama-server.log` for errors.
 
 ### "Detector not ready"
 
-Wait a few seconds after starting `app.py` for it to initialize. Check the terminal for error messages.
+Wait a few seconds after starting for it to initialize. Check `logs\web.log` for error messages.
 
 ### Slow inference
 
