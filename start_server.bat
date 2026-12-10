@@ -6,7 +6,7 @@ echo Starting llama-server with Smaug AI Image Detector (CPU only)...
 echo.
 
 REM Start llama-server in a separate window
-start "Smaug llama-server" cmd /k "d:\git\llama-vulkan\llama-server.exe -m models\Smaug-AI-Image-Detector-Q8_0.gguf --mmproj models\mmproj-Smaug-AI-Image-Detector-Q8_0.gguf --embeddings --pooling mean --image-max-tokens 140 --port 8081 --host 127.0.0.1 -ngl 0"
+start "Smaug llama-server" cmd /k "llama.cpp\llama-server.exe -m models\Smaug-AI-Image-Detector-Q8_0.gguf --mmproj models\mmproj-Smaug-AI-Image-Detector-Q8_0.gguf --embeddings --pooling mean --image-max-tokens 140 --port 8081 --host 127.0.0.1 -ngl 0"
 
 REM Wait for the server to be ready (poll the health endpoint)
 echo Waiting for llama-server to start...
