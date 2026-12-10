@@ -4,8 +4,8 @@ A local web interface for detecting AI-generated images using the [Smaug AI Imag
 
 ## Features
 
-- 🖱️ **Drag & Drop**: Simply drag an image onto the webpage to analyze it
-- 🔄 **Quick Reset**: Analyze multiple images in sequence
+- 🖱️ **Drag & Drop**: Simply drag an image anywhere on the webpage to analyze it
+- 🔄 **Continuous Use**: Drag a new image at any time — no reset needed
 - ⚡ **Fast Mode**: Optional 1-crop mode for ~3x faster inference (slightly less accurate)
 - 💻 **CPU Only**: Runs entirely on your CPU using llama.cpp with GGUF quantization
 - 🔒 **Private**: All processing happens locally, no images leave your computer
@@ -86,10 +86,10 @@ http://127.0.0.1:5000
 
 ### Step 4: Analyze Images
 
-1. Drag and drop any image onto the dropzone
+1. Drag and drop any image anywhere on the page
 2. Wait for the analysis (a few seconds on CPU)
 3. View the result: AI-generated or real photo
-4. Click "Analyze Another Image" to test another image
+4. Drag another image to analyze it — the result updates automatically
 
 ## How It Works
 
@@ -109,7 +109,7 @@ http://127.0.0.1:5000
 
 ### "Cannot connect to llama-server"
 
-Make sure `start_server.bat` is running and shows the server is listening on port 8080.
+Make sure `start_server.bat` is running and shows the server is listening on port 8081.
 
 ### "Detector not ready"
 
