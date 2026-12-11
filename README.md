@@ -12,7 +12,7 @@ A local web interface for detecting AI-generated images using the [Smaug AI Imag
 
 ## Requirements
 
-- Windows 10/11 (x64)
+- Windows 10/11 (x64) or Linux (x86_64/aarch64)
 - Python 3.8+ with venv support
 - ~1.5 GB disk space (llama-server binaries + model files)
 - Internet connection for the first-time install
@@ -21,61 +21,107 @@ A local web interface for detecting AI-generated images using the [Smaug AI Imag
 
 ### Quick Install (recommended)
 
-Clone the repository, then run the install script. It creates the venv, installs dependencies, downloads llama-server from GitHub, and downloads the models:
+Clone the repository, then run the install script for your platform. It creates the venv, installs dependencies, downloads llama-server from GitHub, and downloads the models:
 
+**Windows:**
 ```powershell
 git clone https://github.com/FeliciaFiction/Smaug_webportal.git
 cd Smaug_webportal
 .\install.bat
 ```
 
+**Linux:**
+```bash
+git clone https://github.com/FeliciaFiction/Smaug_webportal.git
+cd Smaug_webportal
+chmod +x install.sh start_server.sh stop_server.sh
+./install.sh
+```
+
+> **Note for WSL users:** Run the scripts from your WSL home directory (e.g. `~/Smaug_webportal`), not from `/mnt/c/...`. The Windows filesystem doesn't support the symlinks Python venvs need.
+
 ### Manual Setup
 
 #### 1. Download llama-server
 
-Download the latest Windows x64 build from the [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases) (e.g. `llama-bXXXXX-bin-win-vulkan-x64.zip`), extract it into a `llama.cpp` folder in the project directory.
+Download the latest build from the [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases):
+- **Windows**: `llama-bXXXXX-bin-win-vulkan-x64.zip` (or CUDA variant)
+- **Linux**: `llama-bXXXXX-bin-ubuntu-vulkan-x64.tar.gz` (or arm64 variant)
+
+Extract it into a `llama.cpp` folder in the project directory.
 
 #### 2. Install Python Dependencies
 
+**Windows:**
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\pip install flask pillow requests huggingface_hub
 ```
 
+**Linux:**
+```bash
+python3 -m venv .venv
+./.venv/bin/pip install flask pillow requests huggingface_hub
+```
+
 #### 3. Download Model Files
 
+**Windows:**
 ```powershell
 .\.venv\Scripts\python -c "from huggingface_hub import hf_hub_download; [hf_hub_download('abacusai/Smaug-AI-Image-Detector-GGUF', f, local_dir='models') for f in ['Smaug-AI-Image-Detector-Q8_0.gguf', 'mmproj-Smaug-AI-Image-Detector-Q8_0.gguf', 'head.json']]"
+```
+
+**Linux:**
+```bash
+./.venv/bin/python -c "from huggingface_hub import hf_hub_download; [hf_hub_download('abacusai/Smaug-AI-Image-Detector-GGUF', f, local_dir='models') for f in ['Smaug-AI-Image-Detector-Q8_0.gguf', 'mmproj-Smaug-AI-Image-Detector-Q8_0.gguf', 'head.json']]"
 ```
 
 ## Usage
 
 ### One-Click Start (recommended)
 
-Run the start script — it launches llama-server and the web portal in the background (no console windows), waits for them to be ready, and opens your browser:
+Run the start script for your platform — it launches llama-server and the web portal in the background, waits for them to be ready, and opens your browser:
 
+**Windows:**
 ```powershell
 .\start_server.bat
+```
+
+**Linux:**
+```bash
+./start_server.sh
 ```
 
 The browser opens automatically at http://127.0.0.1:5000
 
 Server output is logged to:
-- `logs\llama-server.log` — the inference backend
-- `logs\web.log` — the Flask web app
+- `logs/llama-server.log` — the inference backend
+- `logs/web.log` — the Flask web app
 
 To stop both servers, run:
 
+**Windows:**
 ```powershell
 .\stop_server.bat
+```
+
+**Linux:**
+```bash
+./stop_server.sh
 ```
 
 ### Manual Start
 
 #### Step 1: Start the llama-server
 
+**Windows:**
 ```powershell
 .\llama.cpp\llama-server.exe -m models\Smaug-AI-Image-Detector-Q8_0.gguf --mmproj models\mmproj-Smaug-AI-Image-Detector-Q8_0.gguf --embeddings --pooling mean --image-max-tokens 140 --port 8081 --host 127.0.0.1 -ngl 0
+```
+
+**Linux:**
+```bash
+./llama.cpp/llama-server -m models/Smaug-AI-Image-Detector-Q8_0.gguf --mmproj models/mmproj-Smaug-AI-Image-Detector-Q8_0.gguf --embeddings --pooling mean --image-max-tokens 140 --port 8081 --host 127.0.0.1 -ngl 0
 ```
 
 Wait for it to show the server is listening on port 8081. Keep this window open.
@@ -84,8 +130,14 @@ Wait for it to show the server is listening on port 8081. Keep this window open.
 
 In a new terminal:
 
+**Windows:**
 ```powershell
 .\.venv\Scripts\python app.py
+```
+
+**Linux:**
+```bash
+./.venv/bin/python app.py
 ```
 
 ### Step 3: Open in Browser
@@ -121,11 +173,11 @@ http://127.0.0.1:5000
 
 ### "Cannot connect to llama-server"
 
-Make sure `start_server.bat` has been run and the server is listening on port 8081. Check `logs\llama-server.log` for errors.
+Make sure `start_server.bat` (Windows) or `start_server.sh` (Linux) has been run and the server is listening on port 8081. Check `logs/llama-server.log` for errors.
 
 ### "Detector not ready"
 
-Wait a few seconds after starting for it to initialize. Check `logs\web.log` for error messages.
+Wait a few seconds after starting for it to initialize. Check `logs/web.log` for error messages.
 
 ### Slow inference
 
